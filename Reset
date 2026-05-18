@@ -1,0 +1,80 @@
+-- Fast Reset Button + Hotkey (R)
+local player = game.Players.LocalPlayer
+local pgui = player:WaitForChild("PlayerGui")
+local UIS = game:GetService("UserInputService")
+
+-- Purane GUI ko delete karein
+if pgui:FindFirstChild("FastResetGui") then
+    pgui.FastResetGui:Destroy()
+end
+
+local sg = Instance.new("ScreenGui")
+local button = Instance.new("TextButton")
+
+-- GUI Setup
+sg.Name = "FastResetGui"
+sg.Parent = pgui
+sg.ResetOnSpawn = false
+
+button.Name = "ResetButton"
+button.Parent = sg
+button.Size = UDim2.new(0, 150, 0, 50)
+button.Position = UDim2.new(0.5, -75, 0.1, 0)
+button.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+button.Text = "FAST RESET (R)"
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Font = Enum.Font.SourceSansBold
+button.TextSize = 20
+button.Draggable = true
+button.Active = true
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = button
+
+-- Main Reset Function (IY Logic + Animation Fix)
+local function doReset()
+    task.spawn(function()
+        pcall(function()
+            local char = player.Character
+            if char then
+                local hum = char:FindFirstChildOfClass("Humanoid")
+                if hum then
+                    -- Stop Animations
+                    local animator = hum:FindFirstChildOfClass("Animator")
+                    if animator then
+                        for _, track in pairs(animator:GetPlayingAnimationTracks()) do
+                            track:Stop(0)
+                        end
+                    end
+                    -- Kill Character
+                    char:BreakJoints()
+                    hum.Health = 0
+                end
+            end
+        end)
+    end)
+end
+
+-- 1. Mouse Click Event (Mobile/PC)
+button.MouseButton1Click:Connect(function()
+    doReset()
+    button.Text = "EXECUTING..."
+    task.wait(0.5)
+    button.Text = "FAST RESET (R)"
+end)
+
+-- 2. Keyboard Key Event (PC Only)
+UIS.InputBegan:Connect(function(input, gameProcessed)
+    -- Agar player chat kar raha ho toh reset na ho (gameProcessed check)
+    if not gameProcessed then
+        if input.KeyCode == Enum.KeyCode.R then
+            doReset()
+            button.Text = "HOTKEY USED!"
+            task.wait(0.5)
+            button.Text = "FAST RESET (R)"
+        end
+    end
+end)
+
+print("Fast Reset with 'R' Key Injected!")
