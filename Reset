@@ -1,9 +1,10 @@
 -- ==========================================
--- 1. GRAB RESET Button + Hotkey (R)
+-- 1. GRAB RESET Button + Hotkey (R) [BLACK & WHITE BLINK EDITION]
 -- ==========================================
 local player = game.Players.LocalPlayer
 local pgui = player:WaitForChild("PlayerGui")
 local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
 -- Purane GUI ko delete karein agar pehle se maujood ho
 if pgui:FindFirstChild("FastResetGui") then
@@ -20,21 +21,109 @@ sg.ResetOnSpawn = false
 
 button.Name = "ResetButton"
 button.Parent = sg
-button.Size = UDim2.new(0, 150, 0, 50)
-button.Position = UDim2.new(0.5, -75, 0.1, 0)
-button.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
-button.Text = "GRAB RESET (R)"
+button.Size = UDim2.new(0, 160, 0, 45)
+button.Position = UDim2.new(0.5, -80, 0.1, 0)
+button.BackgroundColor3 = Color3.fromRGB(15, 15, 15) -- Initial Dark Black
+button.Text = "GRAB RESET [R]"
 button.TextColor3 = Color3.fromRGB(255, 255, 255)
-button.Font = Enum.Font.SourceSansBold
-button.TextSize = 20
+button.Font = Enum.Font.GothamBold
+button.TextSize = 14
+button.ClipsDescendants = true
 button.Draggable = true
 button.Active = true
 
+-- Modern Smooth Corners
 local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 10)
+corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = button
 
--- Main Reset Function
+-- Border Stroke
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 2
+stroke.Color = Color3.fromRGB(255, 255, 255) -- Initial White Border
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stroke.Parent = button
+
+-- ==========================================
+-- CONTINUOUS BLACK & WHITE BLINKING LOOP
+-- ==========================================
+task.spawn(function()
+    local info = TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+    
+    -- Background Blink (Black se Thoda Light/Whiteish Tint)
+    local bgTween = TweenService:Create(button, info, {BackgroundColor3 = Color3.fromRGB(60, 60, 60)})
+    -- Border Blink (White se Dark Grey/Black)
+    local strokeTween = TweenService:Create(stroke, info, {Color = Color3.fromRGB(20, 20, 20)})
+    
+    bgTween:Play()
+    strokeTween:Play()
+end)
+
+-- ==========================================
+-- DEVELOPER POPUP NOTIFICATION (1 SECOND)
+-- ==========================================
+local function showInjectPopup()
+    local popup = Instance.new("TextLabel")
+    local popupCorner = Instance.new("UICorner")
+    local popupStroke = Instance.new("UIStroke")
+    
+    popup.Name = "InjectPopup"
+    popup.Parent = sg
+    popup.Size = UDim2.new(0, 250, 0, 40)
+    popup.Position = UDim2.new(0.5, -125, 0, -50) -- Screen ke upar se start hoga
+    popup.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    popup.Text = "Developer: kim_dawude"
+    popup.TextColor3 = Color3.fromRGB(255, 255, 255)
+    popup.Font = Enum.Font.GothamBold
+    popup.TextSize = 14
+    popup.BackgroundTransparency = 1
+    popup.TextTransparency = 1
+    
+    popupCorner.CornerRadius = UDim.new(0, 6)
+    popupCorner.Parent = popup
+    
+    popupStroke.Thickness = 1.5
+    popupStroke.Color = Color3.fromRGB(255, 255, 255)
+    popupStroke.Transparency = 1
+    popupStroke.Parent = popup
+    
+    -- Smooth Slide In and Fade In
+    TweenService:Create(popup, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Position = UDim2.new(0.5, -125, 0.03, 0), -- Screen ke top par slide hoga
+        BackgroundTransparency = 0,
+        TextTransparency = 0
+    }):Play()
+    
+    TweenService:Create(popupStroke, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Transparency = 0
+    }):Play()
+    
+    -- 1 Second Tak Rukega
+    task.wait(1.3) -- 0.3s slide + 1s stay
+    
+    -- Smooth Slide Out and Fade Out
+    local fadeOut = TweenService:Create(popup, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+        Position = UDim2.new(0.5, -125, 0, -50),
+        BackgroundTransparency = 1,
+        TextTransparency = 1
+    })
+    
+    TweenService:Create(popupStroke, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+        Transparency = 1
+    }):Play()
+    
+    fadeOut:Play()
+    fadeOut.Completed:Connect(function()
+        popup:Destroy()
+    end)
+end
+
+-- Inject hote hi popup chalega
+task.spawn(showInjectPopup)
+
+-- ==========================================
+-- MAIN RESET FUNCTION (UNTOUCHED)
+-- ==========================================
 local function doReset()
     task.spawn(function()
         pcall(function()
@@ -59,9 +148,10 @@ end
 -- Click Event
 button.MouseButton1Click:Connect(function()
     doReset()
+    local oldText = button.Text
     button.Text = "EXECUTING..."
     task.wait(0.5)
-    button.Text = "GRAB RESET (R)"
+    button.Text = oldText
 end)
 
 -- Hotkey Event (R)
@@ -69,12 +159,12 @@ UIS.InputBegan:Connect(function(input, gameProcessed)
     if not gameProcessed then
         if input.KeyCode == Enum.KeyCode.R then
             doReset()
+            local oldText = button.Text
             button.Text = "HOTKEY USED!"
             task.wait(0.5)
-            button.Text = "GRAB RESET (R)"
+            button.Text = oldText
         end
     end
 end)
 
-print("Fast Reset UI Loaded!")
-
+print("Fast Reset UI with Black & White Blink Loaded!")
